@@ -3,15 +3,15 @@
 Off-Hand Torch Radiance - Icon Generator & .mcaddon Packager
 
 1. Generates distinct, valid 256x256 pixel-art `pack_icon.png` files for both
-   `OffhandTorch_BP/` and `OffhandTorch_RP/` using only Python's standard library
-   (`struct` + `zlib` — zero external dependencies).
-2. Runs the validator suite (`validate_addon.py` or `add_on_file_tree_and_hash_validator.py`)
-   if present alongside this script.
-3. Packages `OffhandTorch_BP/` and `OffhandTorch_RP/` into `Offhand_Torch_v2.1.mcaddon`.
+   `OffhandTorch_BP/` and `OffhandTorch_RP/` using only Python's standard library.
+2. Runs the validator suite (`validate_addon.py`) if present alongside this script.
+3. Reads the version from `OffhandTorch_BP/manifest.json` and packages
+   `OffhandTorch_BP/` and `OffhandTorch_RP/` into `Offhand_Torch_v<version>.mcaddon`.
 """
 
 from __future__ import annotations
 
+import json
 import struct
 import subprocess
 import sys
@@ -22,7 +22,6 @@ from typing import Dict, Tuple
 
 RGBA = Tuple[int, int, int, int]
 
-# 16x16 pixel-art canvas upscaled 16x -> crisp 256x256 Bedrock pack icon
 BP_GRID = [
     "BBBBBBBBBBBBBBBB",
     "B..............B",
@@ -62,19 +61,19 @@ RP_GRID = [
 ]
 
 PALETTE: Dict[str, RGBA] = {
-    ".": (22, 20, 28, 255),      # Deep cave slate background
-    "B": (214, 138, 36, 255),    # BP amber-gold border
-    "R": (46, 178, 212, 255),    # RP soul-cyan border
-    "W": (255, 252, 224, 255),   # White-hot flame core
-    "Y": (255, 212, 72, 255),    # Standard torch yellow flame
-    "O": (242, 125, 32, 255),    # Standard torch orange flame
-    "C": (132, 245, 255, 255),   # Soul torch bright cyan flame
-    "T": (38, 162, 204, 255),    # Soul torch deep turquoise flame
-    "E": (255, 160, 48, 255),    # Ember collar
-    "S": (148, 108, 62, 255),    # Oak stick highlight
-    "D": (104, 74, 40, 255),     # Oak stick shadow
-    "A": (255, 185, 64, 255),    # BP badge mark (bottom-right)
-    "M": (96, 232, 255, 255),    # RP badge mark (bottom-left)
+    ".": (22, 20, 28, 255),
+    "B": (214, 138, 36, 255),
+    "R": (46, 178, 212, 255),
+    "W": (255, 252, 224, 255),
+    "Y": (255, 212, 72, 255),
+    "O": (242, 125, 32, 255),
+    "C": (132, 245, 255, 255),
+    "T": (38, 162, 204, 255),
+    "E": (255, 160, 48, 255),
+    "S": (148, 108, 62, 255),
+    "D": (104, 74, 40, 255),
+    "A": (255, 185, 64, 255),
+    "M": (96, 232, 255, 255),
 }
 
 
@@ -84,7 +83,6 @@ def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
 
 
 def encode_256_icon(grid_16x16: list[str], scale: int = 16) -> bytes:
-    """Renders a 16x16 palette grid into a valid 256x256 8-bit RGBA PNG."""
     width = 16 * scale
     height = 16 * scale
 
@@ -95,7 +93,7 @@ def encode_256_icon(grid_16x16: list[str], scale: int = 16) -> bytes:
             r, g, b, a = PALETTE[ch]
             pixel_row.extend(bytes((r, g, b, a)) * scale)
         for _ in range(scale):
-            raw_rows.append(0)  # Filter type 0 (None)
+            raw_rows.append(0)
             raw_rows.extend(pixel_row)
 
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
@@ -110,13 +108,22 @@ def encode_256_icon(grid_16x16: list[str], scale: int = 16) -> bytes:
 
 
 def resolve_pack_root(script_dir: Path) -> Path:
-    """Finds whether OffhandTorch_BP lives directly in script_dir or under Offhand_Torch_Addon/."""
     if (script_dir / "OffhandTorch_BP").is_dir():
         return script_dir
     nested = script_dir / "Offhand_Torch_Addon"
     if (nested / "OffhandTorch_BP").is_dir():
         return nested
     return script_dir
+
+
+def read_manifest_version(pack_root: Path) -> str:
+    manifest_path = pack_root / "OffhandTorch_BP" / "manifest.json"
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        ver = data.get("header", {}).get("version", [2, 1, 0])
+        return ".".join(str(part) for part in ver)
+    except Exception:
+        return "2.1.0"
 
 
 def generate_icons(pack_root: Path) -> None:
@@ -151,7 +158,6 @@ def main() -> int:
 
     generate_icons(pack_root)
 
-    # Run validator automatically if present
     for candidate in ("validate_addon.py", "add_on_file_tree_and_hash_validator.py"):
         validator_script = script_dir / candidate
         if validator_script.is_file():
@@ -165,7 +171,8 @@ def main() -> int:
                 return result.returncode
             break
 
-    output_mcaddon = script_dir / "Offhand_Torch_v2.1.mcaddon"
+    version_str = read_manifest_version(pack_root)
+    output_mcaddon = script_dir / f"Offhand_Torch_v{version_str}.mcaddon"
     package_mcaddon(pack_root, output_mcaddon)
     return 0
 

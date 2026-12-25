@@ -25,23 +25,23 @@ const RADIANCE_SOURCES = {
   "minecraft:lava_bucket": { level: 15, waterExtinguishes: true, fizzOnSubmerge: true },
 
   // Level 14 sources (Standard & Copper Torches)
-  "minecraft:torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true },
-  "offhand_light:torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true },
-  "minecraft:copper_torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true },
-  "offhand_light:copper_torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true },
+  "minecraft:torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true, particle: "minecraft:basic_flame_particle" },
+  "offhand_light:torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true, particle: "minecraft:basic_flame_particle" },
+  "minecraft:copper_torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true, particle: "minecraft:basic_flame_particle" },
+  "offhand_light:copper_torch": { level: 14, waterExtinguishes: true, fizzOnSubmerge: true, particle: "minecraft:basic_flame_particle" },
   "minecraft:end_rod": { level: 14, waterExtinguishes: false, fizzOnSubmerge: false },
   "minecraft:glow_berries": { level: 14, waterExtinguishes: false, fizzOnSubmerge: false },
 
   // Level 10 sources (Soul Torches, Soul Lanterns, Blaze Rods)
-  "minecraft:soul_torch": { level: 10, waterExtinguishes: true, fizzOnSubmerge: true },
-  "offhand_light:soul_torch": { level: 10, waterExtinguishes: true, fizzOnSubmerge: true },
+  "minecraft:soul_torch": { level: 10, waterExtinguishes: true, fizzOnSubmerge: true, particle: "minecraft:soul_fire_flame" },
+  "offhand_light:soul_torch": { level: 10, waterExtinguishes: true, fizzOnSubmerge: true, particle: "minecraft:soul_fire_flame" },
   "minecraft:soul_lantern": { level: 10, waterExtinguishes: false, fizzOnSubmerge: false },
   "minecraft:blaze_rod": { level: 10, waterExtinguishes: true, fizzOnSubmerge: true },
   "minecraft:glowstone_dust": { level: 10, waterExtinguishes: false, fizzOnSubmerge: false },
 
   // Level 7 sources (Redstone Torches, Magma Cream, Glow Ink)
-  "minecraft:redstone_torch": { level: 7, waterExtinguishes: true, fizzOnSubmerge: false },
-  "offhand_light:redstone_torch": { level: 7, waterExtinguishes: true, fizzOnSubmerge: false },
+  "minecraft:redstone_torch": { level: 7, waterExtinguishes: true, fizzOnSubmerge: false, particle: "minecraft:redstone_ore_dust_particle" },
+  "offhand_light:redstone_torch": { level: 7, waterExtinguishes: true, fizzOnSubmerge: false, particle: "minecraft:redstone_ore_dust_particle" },
   "minecraft:magma_cream": { level: 7, waterExtinguishes: false, fizzOnSubmerge: false },
   "minecraft:glow_ink_sac": { level: 7, waterExtinguishes: false, fizzOnSubmerge: false }
 };
@@ -49,6 +49,8 @@ const RADIANCE_SOURCES = {
 const DROPPED_SCAN_RADIUS = 40;
 const MAX_DROPPED_LIGHTS = 24;
 const LEAD_SPEED_THRESHOLD = 0.23;
+const ENTITY_SCAN_INTERVAL = 3; // Throttle dropped-item & falling-block scans to every 3 ticks
+const PARTICLE_INTERVAL = 12; // Spawn ambient flame particle every 12 ticks (~0.6s)
 
 const PLAYER_DYN_PROP = "offhand_light:last_light_pos";
 const WORLD_POOL_PROP = "offhand_light:world_light_pool";
@@ -59,6 +61,10 @@ const activeWorldLights = new Map();
 // Per-player & dropped-item trackers
 const submergedFlameState = new Map(); // playerId -> boolean
 const extinguishedDroppedItems = new Set(); // entityId
+
+// Cached entity scan results reused between throttled ticks
+let cachedHazardsByDim = new Map();
+let cachedDroppedLights = []; // Array of { dim, x, y, z, level }
 
 function lightBlockForLevel(level) {
   const clamped = Math.max(1, Math.min(15, Math.floor(level)));
@@ -136,7 +142,7 @@ system.run(() => {
 });
 
 // ---------------------------------------------------------------------------
-// 2. Underwater Audio & Particle Feedback Helpers
+// 2. Underwater & Ambient Flame Particle Helpers
 // ---------------------------------------------------------------------------
 function triggerSubmergeFizz(dim, location) {
   try {
@@ -155,6 +161,22 @@ function triggerSubmergeFizz(dim, location) {
 function triggerResurfaceRelight(player) {
   try {
     player.playSound("fire.ignite", { volume: 0.3, pitch: 1.15 });
+  } catch {}
+}
+
+function spawnAmbientHandParticle(player, particleId, isOffhand) {
+  try {
+    const view = player.getViewDirection();
+    const sideSign = isOffhand ? -1 : 1;
+    // Perpendicular right vector on XZ plane
+    const rightX = -view.z * sideSign;
+    const rightZ = view.x * sideSign;
+    const pos = {
+      x: player.location.x + view.x * 0.55 + rightX * 0.32 + (Math.random() - 0.5) * 0.06,
+      y: player.location.y + 1.28 + (Math.random() - 0.5) * 0.06,
+      z: player.location.z + view.z * 0.55 + rightZ * 0.32 + (Math.random() - 0.5) * 0.06
+    };
+    player.dimension.spawnParticle(particleId, pos);
   } catch {}
 }
 
@@ -274,20 +296,28 @@ function findBestLightVoxel(dim, dimId, bx, by, bz, baseLevel, lead, hazards, up
 // 5. Main Per-Tick Pooled Lighting Loop
 // ---------------------------------------------------------------------------
 system.runInterval(() => {
+  const currentTick = system.currentTick;
+  const shouldScanEntities = currentTick % ENTITY_SCAN_INTERVAL === 0;
+  const shouldSpawnParticles = currentTick % PARTICLE_INTERVAL === 0;
   const players = world.getAllPlayers();
 
   const desiredPool = new Map();
-  const hazardsByDim = new Map();
+
+  if (shouldScanEntities) {
+    cachedHazardsByDim = new Map();
+    cachedDroppedLights = [];
+  }
+
   const scannedDroppedIds = new Set();
   let droppedLightsCount = 0;
 
   function getHazards(dim) {
-    let h = hazardsByDim.get(dim.id);
-    if (!h) {
+    let h = cachedHazardsByDim.get(dim.id);
+    if (!h && shouldScanEntities) {
       h = collectFallingBlockHazards(dim);
-      hazardsByDim.set(dim.id, h);
+      cachedHazardsByDim.set(dim.id, h);
     }
-    return h;
+    return h ?? null;
   }
 
   function addDesiredLight(dim, x, y, z, level) {
@@ -332,6 +362,16 @@ system.runInterval(() => {
       submergedFlameState.set(player.id, submergedHead);
     }
 
+    // Subtle ambient flame particles for lit held torches
+    if (shouldSpawnParticles && !submergedHead) {
+      if (mainSource?.particle) {
+        spawnAmbientHandParticle(player, mainSource.particle, false);
+      }
+      if (offSource?.particle) {
+        spawnAmbientHandParticle(player, offSource.particle, true);
+      }
+    }
+
     // Compute max effective radiance across Main Hand and Off-Hand
     let effectiveLevel = 0;
     if (mainSource && !(mainSource.waterExtinguishes && submergedHead)) {
@@ -363,8 +403,8 @@ system.runInterval(() => {
       } catch {}
     }
 
-    // Dropped Torch Ravine & Cave Shaft Illumination
-    if (droppedLightsCount < MAX_DROPPED_LIGHTS) {
+    // Throttled Dropped Torch Ravine & Cave Shaft Illumination
+    if (shouldScanEntities && droppedLightsCount < MAX_DROPPED_LIGHTS) {
       try {
         const nearbyItems = dim.getEntities({
           type: "minecraft:item",
@@ -409,12 +449,26 @@ system.runInterval(() => {
             false
           );
           if (dropSpot) {
-            addDesiredLight(dim, dropSpot.x, dropSpot.y, dropSpot.z, dropSpot.level);
+            cachedDroppedLights.push({ dim, x: dropSpot.x, y: dropSpot.y, z: dropSpot.z, level: dropSpot.level });
             droppedLightsCount++;
           }
         }
       } catch {}
     }
+  }
+
+  // Prune despawned or picked-up submerged dropped item IDs on scan ticks
+  if (shouldScanEntities && extinguishedDroppedItems.size > 0) {
+    for (const id of extinguishedDroppedItems) {
+      if (!scannedDroppedIds.has(id)) {
+        extinguishedDroppedItems.delete(id);
+      }
+    }
+  }
+
+  // Merge cached dropped-item lights into the desired pool
+  for (const dl of cachedDroppedLights) {
+    addDesiredLight(dl.dim, dl.x, dl.y, dl.z, dl.level);
   }
 
   // Reconcile Global Pooled World Lights
