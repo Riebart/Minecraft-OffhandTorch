@@ -1,63 +1,7 @@
-import { world, system, EquipmentSlot, ItemStack } from "@minecraft/server";
+import { world, system, EquipmentSlot } from "@minecraft/server";
 
 // ---------------------------------------------------------------------------
-// 1. Off-Hand 3D Torch Swap & Normalization Mapping
-// ---------------------------------------------------------------------------
-const TORCH_SWAP_MAP = {
-  "minecraft:torch": {
-    offhandId: "offhand_light:torch",
-    vanillaId: "minecraft:torch"
-  },
-  "offhand_light:torch": {
-    offhandId: "offhand_light:torch",
-    vanillaId: "minecraft:torch"
-  },
-  "minecraft:soul_torch": {
-    offhandId: "offhand_light:soul_torch",
-    vanillaId: "minecraft:soul_torch"
-  },
-  "offhand_light:soul_torch": {
-    offhandId: "offhand_light:soul_torch",
-    vanillaId: "minecraft:soul_torch"
-  },
-  "minecraft:copper_torch": {
-    offhandId: "offhand_light:copper_torch",
-    vanillaId: "minecraft:copper_torch"
-  },
-  "offhand_light:copper_torch": {
-    offhandId: "offhand_light:copper_torch",
-    vanillaId: "minecraft:copper_torch"
-  },
-  "minecraft:redstone_torch": {
-    offhandId: "offhand_light:redstone_torch",
-    vanillaId: "minecraft:redstone_torch"
-  },
-  "offhand_light:redstone_torch": {
-    offhandId: "offhand_light:redstone_torch",
-    vanillaId: "minecraft:redstone_torch"
-  }
-};
-
-const CUSTOM_TO_VANILLA = {
-  "offhand_light:torch": "minecraft:torch",
-  "offhand_light:soul_torch": "minecraft:soul_torch",
-  "offhand_light:copper_torch": "minecraft:copper_torch",
-  "offhand_light:redstone_torch": "minecraft:redstone_torch"
-};
-
-// Vanilla items allowed in Bedrock's off-hand slot for 1-step Shield <-> Torch swapping
-const VANILLA_OFFHAND_COMPATIBLE = new Set([
-  "minecraft:shield",
-  "minecraft:totem_of_undying",
-  "minecraft:filled_map",
-  "minecraft:empty_map",
-  "minecraft:arrow",
-  "minecraft:firework_rocket",
-  "minecraft:nautilus_shell"
-]);
-
-// ---------------------------------------------------------------------------
-// 2. Main-Hand, Off-Hand & Dropped Item Radiance Table
+// 1. Main-Hand, Off-Hand & Dropped Item Radiance Table
 // ---------------------------------------------------------------------------
 const RADIANCE_SOURCES = {
   // Level 15 sources
@@ -102,7 +46,6 @@ const RADIANCE_SOURCES = {
   "minecraft:glow_ink_sac": { level: 7, waterExtinguishes: false, fizzOnSubmerge: false }
 };
 
-const DOUBLE_SNEAK_WINDOW_TICKS = 8; // 0.4s double-tap window
 const DROPPED_SCAN_RADIUS = 40;
 const MAX_DROPPED_LIGHTS = 24;
 const LEAD_SPEED_THRESHOLD = 0.23;
@@ -113,8 +56,7 @@ const WORLD_POOL_PROP = "offhand_light:world_light_pool";
 // Global pooled light state: coordKey -> { dimId, x, y, z, level, blockId }
 const activeWorldLights = new Map();
 
-// Per-player trackers
-const sneakState = new Map(); // playerId -> { wasSneaking: boolean, lastTapTick: number }
+// Per-player & dropped-item trackers
 const submergedFlameState = new Map(); // playerId -> boolean
 const extinguishedDroppedItems = new Set(); // entityId
 
@@ -194,17 +136,8 @@ system.run(() => {
 });
 
 // ---------------------------------------------------------------------------
-// 3. Tactile Audio & Particle Feedback Helpers
+// 2. Underwater Audio & Particle Feedback Helpers
 // ---------------------------------------------------------------------------
-function playSwapAudio(player, equippedTorch) {
-  try {
-    player.playSound("armor.equip_generic", { volume: 0.65, pitch: equippedTorch ? 1.15 : 0.9 });
-    if (equippedTorch) {
-      player.playSound("fire.ignite", { volume: 0.25, pitch: 1.25 });
-    }
-  } catch {}
-}
-
 function triggerSubmergeFizz(dim, location) {
   try {
     dim.playSound("random.fizz", location, { volume: 0.4, pitch: 1.2 });
@@ -226,123 +159,7 @@ function triggerResurfaceRelight(player) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Unified Off-Hand Swap & Empty-Hand Retrieve Logic
-// ---------------------------------------------------------------------------
-function trySwapOffhandTorch(player) {
-  const equippable = player.getComponent("minecraft:equippable");
-  if (!equippable) return false;
-
-  const currentMain = equippable.getEquipment(EquipmentSlot.Mainhand);
-  const currentOff = equippable.getEquipment(EquipmentSlot.Offhand);
-
-  const mainSwap = currentMain ? TORCH_SWAP_MAP[currentMain.typeId] : null;
-  const offSwap = currentOff ? TORCH_SWAP_MAP[currentOff.typeId] : null;
-
-  // Case A: Main hand holds a Torch (Standard, Soul, Copper, or Redstone)
-  if (currentMain && mainSwap) {
-    // Merge stacks if identical torch variant is already equipped in off-hand
-    if (
-      currentOff &&
-      offSwap &&
-      offSwap.offhandId === mainSwap.offhandId &&
-      currentOff.amount < currentOff.maxAmount
-    ) {
-      const space = currentOff.maxAmount - currentOff.amount;
-      const transfer = Math.min(space, currentMain.amount);
-      const mergedStack = new ItemStack(mainSwap.offhandId, currentOff.amount + transfer);
-      let placed = false;
-      try {
-        placed = equippable.setEquipment(EquipmentSlot.Offhand, mergedStack);
-      } catch {}
-      if (!placed) {
-        try {
-          player.runCommand(
-            `replaceitem entity @s slot.weapon.offhand 0 ${mainSwap.offhandId} ${mergedStack.amount}`
-          );
-          placed = true;
-        } catch {}
-      }
-      if (!placed) return false;
-
-      const remaining = currentMain.amount - transfer;
-      if (remaining > 0) {
-        const rest = currentMain.clone();
-        rest.amount = remaining;
-        equippable.setEquipment(EquipmentSlot.Mainhand, rest);
-      } else {
-        equippable.setEquipment(EquipmentSlot.Mainhand, undefined);
-      }
-      playSwapAudio(player, true);
-      return true;
-    }
-
-    // Equip 3D attachable variant in off-hand (with replaceitem fallback for Bedrock UI slot quirks)
-    const nextOffhand = new ItemStack(mainSwap.offhandId, currentMain.amount);
-    let equipped = false;
-    try {
-      equipped = equippable.setEquipment(EquipmentSlot.Offhand, nextOffhand);
-    } catch {}
-    if (!equipped) {
-      try {
-        player.runCommand(
-          `replaceitem entity @s slot.weapon.offhand 0 ${mainSwap.offhandId} ${nextOffhand.amount}`
-        );
-        equipped = true;
-      } catch {}
-    }
-    if (!equipped) return false;
-
-    // Return previous off-hand item to main hand (normalizing custom torches back to vanilla)
-    if (currentOff && offSwap) {
-      equippable.setEquipment(
-        EquipmentSlot.Mainhand,
-        new ItemStack(offSwap.vanillaId, currentOff.amount)
-      );
-    } else {
-      equippable.setEquipment(EquipmentSlot.Mainhand, currentOff);
-    }
-
-    playSwapAudio(player, true);
-    return true;
-  }
-
-  // Case B: Main hand is EMPTY and off-hand holds a torch -> Retrieve as vanilla stack!
-  if (!currentMain && currentOff && offSwap) {
-    equippable.setEquipment(
-      EquipmentSlot.Mainhand,
-      new ItemStack(offSwap.vanillaId, currentOff.amount)
-    );
-    equippable.setEquipment(EquipmentSlot.Offhand, undefined);
-    playSwapAudio(player, false);
-    return true;
-  }
-
-  // Case C: Main hand holds a Shield/Totem/Map and off-hand holds a torch -> Swap cleanly!
-  if (
-    currentMain &&
-    VANILLA_OFFHAND_COMPATIBLE.has(currentMain.typeId) &&
-    currentOff &&
-    offSwap
-  ) {
-    let placed = false;
-    try {
-      placed = equippable.setEquipment(EquipmentSlot.Offhand, currentMain);
-    } catch {}
-    if (placed) {
-      equippable.setEquipment(
-        EquipmentSlot.Mainhand,
-        new ItemStack(offSwap.vanillaId, currentOff.amount)
-      );
-      playSwapAudio(player, false);
-      return true;
-    }
-  }
-
-  return false;
-}
-
-// ---------------------------------------------------------------------------
-// 5. Event Subscriptions (Air-Use Shortcut, Death/Drop Cleanup & Spawn Sweep)
+// 3. Event Subscriptions (Spawn Sweep & Disconnect Cleanup)
 // ---------------------------------------------------------------------------
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
@@ -356,24 +173,9 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-  sneakState.delete(playerId);
   submergedFlameState.delete(playerId);
 });
 
-// Open-Air Right-Click / Long-Press quick-swap shortcut (complementing Double-Sneak)
-world.afterEvents.itemUse.subscribe((event) => {
-  const player = event.source;
-  const item = event.itemStack;
-  if (!player || player.typeId !== "minecraft:player" || !item) return;
-  if (!TORCH_SWAP_MAP[item.typeId] && !VANILLA_OFFHAND_COMPATIBLE.has(item.typeId)) return;
-
-  const hit = player.getBlockFromViewDirection({ maxDistance: 6 });
-  if (hit) return;
-
-  trySwapOffhandTorch(player);
-});
-
-// Reads the item stack from a dropped item entity without reverting Off-Hand Torch variants
 function getDroppedItemStack(entity) {
   try {
     if (!entity || !entity.isValid || entity.typeId !== "minecraft:item") return null;
@@ -384,7 +186,7 @@ function getDroppedItemStack(entity) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Voxel Selection with Velocity Lead-Ahead & Falling Block Safety
+// 4. Voxel Selection with Velocity Lead-Ahead & Falling Block Safety
 // ---------------------------------------------------------------------------
 function collectFallingBlockHazards(dim) {
   const hazards = new Set();
@@ -407,7 +209,6 @@ function canClaimVoxel(dim, dimId, x, y, z, hazards) {
   try {
     const b = dim.getBlock({ x, y, z });
     if (!b) return false;
-    // Only claim pure air or blocks already managed by our active pool (protects Adventure Map light_blocks)
     if (b.typeId === "minecraft:air") return true;
     return activeWorldLights.has(makeCoordKey(dimId, x, y, z));
   } catch {
@@ -434,7 +235,6 @@ function findBestLightVoxel(dim, dimId, bx, by, bz, baseLevel, lead, hazards, up
   const primaryY = upperBodyBias ? by + 1 : by;
   const secondaryY = upperBodyBias ? by : by + 1;
 
-  // 1. Velocity lead-ahead while sprinting/flying (only if upper body isn't blocked by a wall)
   if (lead && canClaimVoxel(dim, dimId, bx, primaryY, bz, hazards)) {
     const lx = bx + lead.dx;
     const ly = primaryY + lead.dy;
@@ -444,7 +244,6 @@ function findBestLightVoxel(dim, dimId, bx, by, bz, baseLevel, lead, hazards, up
     }
   }
 
-  // 2. Direct player/entity voxel candidates at full radiance level
   if (canClaimVoxel(dim, dimId, bx, primaryY, bz, hazards)) {
     return { x: bx, y: primaryY, z: bz, level: baseLevel };
   }
@@ -452,7 +251,6 @@ function findBestLightVoxel(dim, dimId, bx, by, bz, baseLevel, lead, hazards, up
     return { x: bx, y: secondaryY, z: bz, level: baseLevel };
   }
 
-  // 3. Adjacent air fallbacks at (level - 1) when standing inside ladders, doors, tall grass, or vines
   if (baseLevel <= 1) return null;
   const fallbackLevel = baseLevel - 1;
   const neighbors = [
@@ -473,13 +271,11 @@ function findBestLightVoxel(dim, dimId, bx, by, bz, baseLevel, lead, hazards, up
 }
 
 // ---------------------------------------------------------------------------
-// 7. Main Per-Tick Pooled Lighting & Gesture Loop
+// 5. Main Per-Tick Pooled Lighting Loop
 // ---------------------------------------------------------------------------
 system.runInterval(() => {
-  const currentTick = system.currentTick;
   const players = world.getAllPlayers();
 
-  // desiredPool: coordKey -> { dim, dimId, x, y, z, level }
   const desiredPool = new Map();
   const hazardsByDim = new Map();
   const scannedDroppedIds = new Set();
@@ -505,40 +301,9 @@ system.runInterval(() => {
   for (const player of players) {
     if (!player.isValid) continue;
 
-    // A. Double-Sneak Gesture Detection (works in tight 1x2 tunnels & on touch/controller/PC)
-    const isSneaking = Boolean(player.isSneaking);
-    const sState = sneakState.get(player.id) ?? { wasSneaking: false, lastTapTick: -100 };
-    if (isSneaking && !sState.wasSneaking && !player.isSleeping) {
-      const delta = currentTick - sState.lastTapTick;
-      if (delta > 0 && delta <= DOUBLE_SNEAK_WINDOW_TICKS) {
-        if (trySwapOffhandTorch(player)) {
-          sState.lastTapTick = -100;
-        } else {
-          sState.lastTapTick = currentTick;
-        }
-      } else {
-        sState.lastTapTick = currentTick;
-      }
-    }
-    sState.wasSneaking = isSneaking;
-    sneakState.set(player.id, sState);
-
     const equippable = player.getComponent("minecraft:equippable");
     const mainItem = equippable?.getEquipment(EquipmentSlot.Mainhand);
-    let offItem = equippable?.getEquipment(EquipmentSlot.Offhand);
-
-    // Upgrade raw vanilla torches placed into off-hand via /replaceitem into 3D attachables
-    if (equippable && offItem && TORCH_SWAP_MAP[offItem.typeId]) {
-      const expectedOffId = TORCH_SWAP_MAP[offItem.typeId].offhandId;
-      if (offItem.typeId !== expectedOffId) {
-        try {
-          const upgraded = new ItemStack(expectedOffId, offItem.amount);
-          if (equippable.setEquipment(EquipmentSlot.Offhand, upgraded)) {
-            offItem = upgraded;
-          }
-        } catch {}
-      }
-    }
+    const offItem = equippable?.getEquipment(EquipmentSlot.Offhand);
 
     const dim = player.dimension;
     const bx = Math.floor(player.location.x);
@@ -549,7 +314,7 @@ system.runInterval(() => {
     const mainSource = mainItem ? RADIANCE_SOURCES[mainItem.typeId] : null;
     const offSource = offItem ? RADIANCE_SOURCES[offItem.typeId] : null;
 
-    // C. Underwater Extinguish "Fizz" & Smoke Puff + Resurface Relight Cue
+    // Underwater Extinguish "Fizz" & Smoke Puff + Resurface Relight Cue
     const holdingFizzableFlame = Boolean(
       (mainSource && mainSource.fizzOnSubmerge) || (offSource && offSource.fizzOnSubmerge)
     );
@@ -567,7 +332,7 @@ system.runInterval(() => {
       submergedFlameState.set(player.id, submergedHead);
     }
 
-    // D. Compute max effective radiance across Main Hand and Off-Hand
+    // Compute max effective radiance across Main Hand and Off-Hand
     let effectiveLevel = 0;
     if (mainSource && !(mainSource.waterExtinguishes && submergedHead)) {
       effectiveLevel = Math.max(effectiveLevel, mainSource.level);
@@ -598,7 +363,7 @@ system.runInterval(() => {
       } catch {}
     }
 
-    // E. Dropped Torch Ravine & Cave Shaft Illumination
+    // Dropped Torch Ravine & Cave Shaft Illumination
     if (droppedLightsCount < MAX_DROPPED_LIGHTS) {
       try {
         const nearbyItems = dim.getEntities({
@@ -652,10 +417,9 @@ system.runInterval(() => {
     }
   }
 
-  // F. Reconcile Global Pooled World Lights (Zero Multiplayer Light-Stealing)
+  // Reconcile Global Pooled World Lights
   let poolChanged = false;
 
-  // 1. Clear light blocks no longer claimed by any player or dropped torch
   for (const [key, prevRecord] of activeWorldLights.entries()) {
     if (!desiredPool.has(key)) {
       clearManagedBlock(prevRecord);
@@ -664,7 +428,6 @@ system.runInterval(() => {
     }
   }
 
-  // 2. Place or update all currently claimed light blocks at their pooled max level
   for (const [key, target] of desiredPool.entries()) {
     const targetBlockId = lightBlockForLevel(target.level);
     const existingRecord = activeWorldLights.get(key);
