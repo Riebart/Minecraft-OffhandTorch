@@ -6,16 +6,23 @@
       "bones": {
         "torch_root": {
           "position": [
-            6.5,
-            22.5,
-            -6.0
+            -10.5,
+            18.0,
+            4.5
           ],
           "rotation": [
-            "-12.0 + math.sin(q.life_time * 95.0) * 1.1",
-            "12.0",
-            "10.0 + math.cos(q.life_time * 95.0) * 0.9"
+            "-10.0 + math.sin(q.life_time * 95.0) * 1.1",
+            15.0,
+            "8.0 + math.cos(q.life_time * 95.0) * 0.9"
           ],
           "scale": 0.9
+        },
+        "torch_flame": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 360.0) * 0.04",
+            "1.0 + math.cos(q.life_time * 420.0) * 0.06",
+            "1.0 + math.sin(q.life_time * 360.0) * 0.04"
+          ]
         }
       }
     },
@@ -34,6 +41,13 @@
             -10.0
           ],
           "scale": 0.9
+        },
+        "torch_flame": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 360.0) * 0.04",
+            "1.0 + math.cos(q.life_time * 420.0) * 0.06",
+            "1.0 + math.sin(q.life_time * 360.0) * 0.04"
+          ]
         }
       }
     },
@@ -52,6 +66,13 @@
             0.0
           ],
           "scale": 0.85
+        },
+        "torch_flame": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 360.0) * 0.04",
+            "1.0 + math.cos(q.life_time * 420.0) * 0.06",
+            "1.0 + math.sin(q.life_time * 360.0) * 0.04"
+          ]
         }
       }
     }

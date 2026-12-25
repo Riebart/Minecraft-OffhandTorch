@@ -5,7 +5,10 @@
       "geometry": "Geometry.default",
       "materials": [
         {
-          "*": "variable.is_enchanted ? Material.enchanted : Material.default"
+          "*": "variable.is_enchanted ? Material.enchanted : Material.handle"
+        },
+        {
+          "torch_flame": "Material.flame"
         }
       ],
       "textures": [
