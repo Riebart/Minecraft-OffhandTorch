@@ -5,23 +5,19 @@
       "loop": true,
       "bones": {
         "torch_root": {
-          "position": [
-            -10.5,
-            18.0,
-            4.5
-          ],
+          "position": [6.5, -1.0, -7.5],
           "rotation": [
-            "-10.0 + math.sin(q.life_time * 95.0) * 1.1",
-            15.0,
-            "8.0 + math.cos(q.life_time * 95.0) * 0.9"
+            "-18.0 + math.sin(q.life_time * 95.0) * 1.1",
+            12.0,
+            "14.0 + math.cos(q.life_time * 95.0) * 0.9"
           ],
-          "scale": 0.9
+          "scale": 0.85
         },
         "torch_flame": {
           "scale": [
-            "1.0 + math.sin(q.life_time * 360.0) * 0.04",
-            "1.0 + math.cos(q.life_time * 420.0) * 0.06",
-            "1.0 + math.sin(q.life_time * 360.0) * 0.04"
+            "1.0 + math.sin(q.life_time * 410.0) * 0.035",
+            "1.0 + math.cos(q.life_time * 530.0) * 0.05",
+            "1.0 + math.sin(q.life_time * 410.0) * 0.035"
           ]
         }
       }
@@ -30,23 +26,15 @@
       "loop": true,
       "bones": {
         "torch_root": {
-          "position": [
-            -2.5,
-            24.5,
-            -4.5
-          ],
-          "rotation": [
-            -15.0,
-            -15.0,
-            -10.0
-          ],
-          "scale": 0.9
+          "position": [-2.5, 2.0, -4.5],
+          "rotation": [-20.0, -15.0, -12.0],
+          "scale": 0.85
         },
         "torch_flame": {
           "scale": [
-            "1.0 + math.sin(q.life_time * 360.0) * 0.04",
-            "1.0 + math.cos(q.life_time * 420.0) * 0.06",
-            "1.0 + math.sin(q.life_time * 360.0) * 0.04"
+            "1.0 + math.sin(q.life_time * 410.0) * 0.035",
+            "1.0 + math.cos(q.life_time * 530.0) * 0.05",
+            "1.0 + math.sin(q.life_time * 410.0) * 0.035"
           ]
         }
       }
@@ -55,23 +43,15 @@
       "loop": true,
       "bones": {
         "torch_root": {
-          "position": [
-            0.0,
-            22.0,
-            -1.5
-          ],
-          "rotation": [
-            15.0,
-            0.0,
-            0.0
-          ],
+          "position": [0.0, 1.5, -2.5],
+          "rotation": [-62.0, 0.0, 0.0],
           "scale": 0.85
         },
         "torch_flame": {
           "scale": [
-            "1.0 + math.sin(q.life_time * 360.0) * 0.04",
-            "1.0 + math.cos(q.life_time * 420.0) * 0.06",
-            "1.0 + math.sin(q.life_time * 360.0) * 0.04"
+            "1.0 + math.sin(q.life_time * 380.0) * 0.03",
+            "1.0 + math.cos(q.life_time * 490.0) * 0.045",
+            "1.0 + math.sin(q.life_time * 380.0) * 0.03"
           ]
         }
       }

@@ -23,19 +23,14 @@
       },
       "scripts": {
         "animate": [
-          {
-            "first_person_off": "c.is_first_person && c.item_slot == 'off_hand'"
-          },
-          {
-            "first_person_main": "c.is_first_person && c.item_slot == 'main_hand'"
-          },
-          {
-            "third_person": "!c.is_first_person"
-          }
+          { "first_person_off": "c.is_first_person && c.item_slot == 'off_hand'" },
+          { "first_person_main": "c.is_first_person && c.item_slot == 'main_hand'" },
+          { "third_person": "!c.is_first_person" }
         ]
       },
       "render_controllers": [
-        "controller.render.offhand_light.torch"
+        "controller.render.offhand_light.torch_handle",
+        "controller.render.offhand_light.torch_flame"
       ]
     }
   }

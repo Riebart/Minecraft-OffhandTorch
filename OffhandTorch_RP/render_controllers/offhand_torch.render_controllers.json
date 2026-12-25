@@ -1,19 +1,31 @@
 {
   "format_version": "1.8.0",
   "render_controllers": {
-    "controller.render.offhand_light.torch": {
+    "controller.render.offhand_light.torch_handle": {
       "geometry": "Geometry.default",
+      "part_visibility": [
+        { "*": true },
+        { "torch_flame": false }
+      ],
       "materials": [
-        {
-          "*": "variable.is_enchanted ? Material.enchanted : Material.handle"
-        },
-        {
-          "torch_flame": "Material.flame"
-        }
+        { "*": "variable.is_enchanted ? Material.enchanted : Material.handle" }
       ],
       "textures": [
         "Texture.default",
         "Texture.enchanted"
+      ]
+    },
+    "controller.render.offhand_light.torch_flame": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        { "*": true },
+        { "torch_handle": false }
+      ],
+      "materials": [
+        { "*": "Material.flame" }
+      ],
+      "textures": [
+        "Texture.default"
       ]
     }
   }

@@ -8,48 +8,28 @@
         "texture_height": 16,
         "visible_bounds_width": 2,
         "visible_bounds_height": 2,
-        "visible_bounds_offset": [
-          0,
-          0.5,
-          0
-        ]
+        "visible_bounds_offset": [0, 0.5, 0]
       },
       "bones": [
         {
           "name": "torch_root",
           "binding": "q.item_slot_to_bone_name(c.item_slot)",
-          "pivot": [
-            0,
-            0,
-            0
-          ]
+          "pivot": [0, 0, 0]
         },
         {
           "name": "torch_handle",
           "parent": "torch_root",
-          "pivot": [
-            0,
-            0,
-            0
-          ],
+          "pivot": [0, 0, 0],
           "cubes": [
             {
-              "origin": [
-                -1,
-                0,
-                -1
-              ],
-              "size": [
-                2,
-                8,
-                2
-              ],
+              "origin": [-1, 0, -1],
+              "size": [2, 9, 2],
               "uv": {
-                "north": { "uv": [7, 8], "uv_size": [2, 8] },
-                "east":  { "uv": [7, 8], "uv_size": [2, 8] },
-                "south": { "uv": [7, 8], "uv_size": [2, 8] },
-                "west":  { "uv": [7, 8], "uv_size": [2, 8] },
-                "up":    { "uv": [7, 8], "uv_size": [2, 2] },
+                "north": { "uv": [7, 7], "uv_size": [2, 9] },
+                "east":  { "uv": [7, 7], "uv_size": [2, 9] },
+                "south": { "uv": [7, 7], "uv_size": [2, 9] },
+                "west":  { "uv": [7, 7], "uv_size": [2, 9] },
+                "up":    { "uv": [7, 7], "uv_size": [2, 2] },
                 "down":  { "uv": [7, 14], "uv_size": [2, 2] }
               }
             }
@@ -58,82 +38,34 @@
         {
           "name": "torch_flame",
           "parent": "torch_root",
-          "pivot": [
-            0,
-            9,
-            0
-          ],
+          "pivot": [0, 10, 0],
           "cubes": [
             {
-              "origin": [
-                -1.05,
-                8,
-                -1.05
-              ],
-              "size": [
-                2.1,
-                2.1,
-                2.1
-              ],
+              "origin": [-1, 9, -1],
+              "size": [2, 1, 2],
               "uv": {
-                "north": { "uv": [7, 6], "uv_size": [2, 2] },
-                "east":  { "uv": [7, 6], "uv_size": [2, 2] },
-                "south": { "uv": [7, 6], "uv_size": [2, 2] },
-                "west":  { "uv": [7, 6], "uv_size": [2, 2] },
+                "north": { "uv": [7, 6], "uv_size": [2, 1] },
+                "east":  { "uv": [7, 6], "uv_size": [2, 1] },
+                "south": { "uv": [7, 6], "uv_size": [2, 1] },
+                "west":  { "uv": [7, 6], "uv_size": [2, 1] },
                 "up":    { "uv": [7, 6], "uv_size": [2, 2] },
                 "down":  { "uv": [7, 6], "uv_size": [2, 2] }
               }
             },
             {
-              "origin": [
-                -1.4,
-                9.2,
-                0
-              ],
-              "size": [
-                2.8,
-                3.0,
-                0
-              ],
-              "pivot": [
-                0,
-                10.5,
-                0
-              ],
-              "rotation": [
-                0,
-                45,
-                0
-              ],
+              "origin": [-3, 10, 0],
+              "size": [6, 6, 0],
               "uv": {
-                "north": { "uv": [7, 6], "uv_size": [2, 2] },
-                "south": { "uv": [7, 6], "uv_size": [2, 2] }
+                "north": { "uv": [5, 0], "uv_size": [6, 6] },
+                "south": { "uv": [11, 0], "uv_size": [-6, 6] }
               }
             },
             {
-              "origin": [
-                -1.4,
-                9.2,
-                0
-              ],
-              "size": [
-                2.8,
-                3.0,
-                0
-              ],
-              "pivot": [
-                0,
-                10.5,
-                0
-              ],
-              "rotation": [
-                0,
-                -45,
-                0
-              ],
+              "origin": [0, 10, -3],
+              "size": [0, 6, 6],
               "uv": {
-                "north": { "uv": [7, 6], "uv_size": [2, 2] },
-                "south": { "uv": [7, 6], "uv_size": [2, 2] }
+                "east": { "uv": [5, 0], "uv_size": [6, 6] },
+                "west": { "uv": [11, 0], "uv_size": [-6, 6] }
               }
             }
           ]
