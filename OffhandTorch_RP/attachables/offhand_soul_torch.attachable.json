@@ -29,8 +29,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.offhand_light.torch_handle",
-        "controller.render.offhand_light.torch_flame"
+        "controller.render.offhand_light.torch"
       ]
     }
   }

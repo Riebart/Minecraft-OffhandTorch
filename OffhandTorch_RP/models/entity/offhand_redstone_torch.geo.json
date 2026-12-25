@@ -14,11 +14,6 @@
         {
           "name": "torch_root",
           "binding": "q.item_slot_to_bone_name(c.item_slot)",
-          "pivot": [0, 0, 0]
-        },
-        {
-          "name": "torch_handle",
-          "parent": "torch_root",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -32,14 +27,7 @@
                 "up":    { "uv": [7, 9], "uv_size": [2, 2] },
                 "down":  { "uv": [7, 14], "uv_size": [2, 2] }
               }
-            }
-          ]
-        },
-        {
-          "name": "torch_flame",
-          "parent": "torch_root",
-          "pivot": [0, 8.5, 0],
-          "cubes": [
+            },
             {
               "origin": [-1.15, 7, -1.15],
               "size": [2.3, 3, 2.3],
