@@ -4,21 +4,21 @@
     "name": "Off-Hand Torch Radiance (BP)",
     "description": "Dynamic radiance for torches, off-hand lanterns, flaming arrows, burning mobs/players, glow squids, and spectral cave items.",
     "uuid": "9f4b2c1a-7d3e-4a8b-9c2f-1e5d6a7b8c90",
-    "version": [2, 2, 5],
-    "min_engine_version": [1, 21, 110]
+    "version": [2, 3, 0],
+    "min_engine_version": [1, 21, 120]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "3a1c5e7f-2b4d-4f6a-8e9c-0d1b2a3c4d5e",
-      "version": [2, 2, 5]
+      "version": [2, 3, 0]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "6e8d0f2a-4c6b-4e8a-9a1c-3f5e7d9b1a2c",
       "entry": "scripts/main.js",
-      "version": [2, 2, 5]
+      "version": [2, 3, 0]
     }
   ],
   "dependencies": [
@@ -28,7 +28,10 @@
     },
     {
       "uuid": "b2d4f6a8-0c2e-4a6b-8d0f-2a4c6e8b0d1f",
-      "version": [2, 2, 5]
+      "version": [2, 3, 0]
     }
-  ]
+  ],
+  "metadata": {
+    "product_type": "addon"
+  }
 }
