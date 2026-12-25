@@ -19,7 +19,7 @@
       "loop": true,
       "bones": {
         "torch_root": {
-          "position": [-2.5, 22.0, -3.0],
+          "position": [-4.5, 16.5, 4.5],
           "rotation": [165.0, -15.0, -10.0],
           "scale": 0.9
         }
