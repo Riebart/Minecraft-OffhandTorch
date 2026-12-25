@@ -1,0 +1,23 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "offhand_light:to_vanilla_torch"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      {
+        "item": "offhand_light:torch"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "offhand_light:torch"
+      }
+    ],
+    "result": {
+      "item": "minecraft:torch",
+      "count": 1
+    }
+  }
+}

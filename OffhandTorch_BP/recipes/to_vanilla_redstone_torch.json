@@ -1,0 +1,23 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "offhand_light:to_vanilla_redstone_torch"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      {
+        "item": "offhand_light:redstone_torch"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "offhand_light:redstone_torch"
+      }
+    ],
+    "result": {
+      "item": "minecraft:redstone_torch",
+      "count": 1
+    }
+  }
+}

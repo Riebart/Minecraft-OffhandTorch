@@ -1,0 +1,18 @@
+{
+  "resource_pack_name": "offhand_torch_rp",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "offhand_torch": {
+      "textures": "textures/blocks/torch_on"
+    },
+    "offhand_soul_torch": {
+      "textures": "textures/blocks/soul_torch"
+    },
+    "offhand_copper_torch": {
+      "textures": "textures/blocks/copper_torch"
+    },
+    "offhand_redstone_torch": {
+      "textures": "textures/blocks/redstone_torch_on"
+    }
+  }
+}

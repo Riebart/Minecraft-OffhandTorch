@@ -1,0 +1,41 @@
+OffhandTorch_BP/
+├── manifest.json
+├── pack_icon.png
+├── items/
+│   ├── offhand_torch.json
+│   ├── offhand_soul_torch.json
+│   ├── offhand_copper_torch.json
+│   └── offhand_redstone_torch.json
+├── recipes/
+│   ├── to_offhand_torch.json
+│   ├── to_vanilla_torch.json
+│   ├── to_offhand_soul_torch.json
+│   ├── to_vanilla_soul_torch.json
+│   ├── to_offhand_copper_torch.json
+│   ├── to_vanilla_copper_torch.json
+│   ├── to_offhand_redstone_torch.json
+│   └── to_vanilla_redstone_torch.json
+└── scripts/
+    └── main.js
+OffhandTorch_RP/
+├── manifest.json
+├── pack_icon.png
+├── animations/
+│   └── offhand_torch.animation.json
+├── attachables/
+│   ├── offhand_torch.attachable.json
+│   ├── offhand_soul_torch.attachable.json
+│   ├── offhand_copper_torch.attachable.json
+│   └── offhand_redstone_torch.attachable.json
+├── models/
+│   └── entity/
+│       ├── offhand_torch.geo.json
+│       └── offhand_redstone_torch.geo.json
+├── render_controllers/
+│   └── offhand_torch.render_controllers.json
+├── textures/
+│   └── item_texture.json
+└── texts/
+    ├── languages.json
+    ├── en_US.lang
+    └── en_GB.lang

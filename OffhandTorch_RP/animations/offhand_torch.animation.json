@@ -1,0 +1,59 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.offhand_light.torch.wield_off_hand_first_person": {
+      "loop": true,
+      "bones": {
+        "torch_root": {
+          "position": [
+            6.5,
+            22.5,
+            -6.0
+          ],
+          "rotation": [
+            "-12.0 + math.sin(q.life_time * 95.0) * 1.1",
+            "12.0",
+            "10.0 + math.cos(q.life_time * 95.0) * 0.9"
+          ],
+          "scale": 0.9
+        }
+      }
+    },
+    "animation.offhand_light.torch.wield_main_hand_first_person": {
+      "loop": true,
+      "bones": {
+        "torch_root": {
+          "position": [
+            -2.5,
+            24.5,
+            -4.5
+          ],
+          "rotation": [
+            -15.0,
+            -15.0,
+            -10.0
+          ],
+          "scale": 0.9
+        }
+      }
+    },
+    "animation.offhand_light.torch.wield_third_person": {
+      "loop": true,
+      "bones": {
+        "torch_root": {
+          "position": [
+            0.0,
+            22.0,
+            -1.5
+          ],
+          "rotation": [
+            15.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85
+        }
+      }
+    }
+  }
+}
