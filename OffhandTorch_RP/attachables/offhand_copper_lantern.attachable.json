@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "offhand_light:copper_lantern",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/blocks/copper_lantern",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": { "default": "geometry.offhand_light.lantern" },
+      "animations": {
+        "first_person_off": "animation.offhand_light.torch.wield_off_hand_first_person",
+        "first_person_main": "animation.offhand_light.torch.wield_main_hand_first_person",
+        "third_person": "animation.offhand_light.torch.wield_third_person"
+      },
+      "scripts": {
+        "animate": [
+          { "first_person_off": "c.is_first_person && c.item_slot == 'off_hand'" },
+          { "first_person_main": "c.is_first_person && c.item_slot == 'main_hand'" },
+          { "third_person": "!c.is_first_person" }
+        ]
+      },
+      "render_controllers": ["controller.render.offhand_light.torch"]
+    }
+  }
+}

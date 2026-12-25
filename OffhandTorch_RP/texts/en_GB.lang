@@ -1,4 +1,4 @@
-## Locale: en_GB (British & Commonwealth English) - Off-Hand Torch Radiance v2.1.0
+## Locale: en_GB (British & Commonwealth English) - Off-Hand Torch Radiance v2.2.0
 item.offhand_light:torch=Off-Hand Torch
 item.offhand_light:torch.name=Off-Hand Torch
 item.offhand_light:soul_torch=Off-Hand Soul Torch
@@ -7,3 +7,9 @@ item.offhand_light:copper_torch=Off-Hand Copper Torch
 item.offhand_light:copper_torch.name=Off-Hand Copper Torch
 item.offhand_light:redstone_torch=Off-Hand Redstone Torch
 item.offhand_light:redstone_torch.name=Off-Hand Redstone Torch
+item.offhand_light:lantern=Off-Hand Lantern
+item.offhand_light:lantern.name=Off-Hand Lantern
+item.offhand_light:soul_lantern=Off-Hand Soul Lantern
+item.offhand_light:soul_lantern.name=Off-Hand Soul Lantern
+item.offhand_light:copper_lantern=Off-Hand Copper Lantern
+item.offhand_light:copper_lantern.name=Off-Hand Copper Lantern

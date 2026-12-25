@@ -13,6 +13,15 @@
     },
     "offhand_redstone_torch": {
       "textures": "textures/blocks/redstone_torch_on"
+    },
+    "offhand_lantern": {
+      "textures": "textures/items/lantern"
+    },
+    "offhand_soul_lantern": {
+      "textures": "textures/items/soul_lantern"
+    },
+    "offhand_copper_lantern": {
+      "textures": "textures/items/copper_lantern"
     }
   }
 }

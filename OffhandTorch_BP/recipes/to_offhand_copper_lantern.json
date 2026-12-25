@@ -1,0 +1,10 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": { "identifier": "offhand_light:to_offhand_copper_lantern" },
+    "tags": ["crafting_table"],
+    "ingredients": [{ "item": "minecraft:copper_lantern" }],
+    "unlock": [{ "item": "minecraft:copper_lantern" }],
+    "result": { "item": "offhand_light:copper_lantern", "count": 1 }
+  }
+}

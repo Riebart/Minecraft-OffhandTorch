@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "offhand_light:soul_lantern",
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.torch"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:allow_off_hand": { "value": true },
+      "minecraft:hand_equipped": { "value": false },
+      "minecraft:display_name": { "value": "item.offhand_light:soul_lantern" },
+      "minecraft:icon": { "textures": { "default": "offhand_soul_lantern" } },
+      "minecraft:block_placer": { "block": "minecraft:soul_lantern" }
+    }
+  }
+}

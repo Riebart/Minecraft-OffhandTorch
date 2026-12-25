@@ -5,7 +5,10 @@ OffhandTorch_BP/
 │   ├── offhand_torch.json
 │   ├── offhand_soul_torch.json
 │   ├── offhand_copper_torch.json
-│   └── offhand_redstone_torch.json
+│   ├── offhand_redstone_torch.json
+│   ├── offhand_lantern.json
+│   ├── offhand_soul_lantern.json
+│   └── offhand_copper_lantern.json
 ├── recipes/
 │   ├── to_offhand_torch.json
 │   ├── to_vanilla_torch.json
@@ -14,7 +17,13 @@ OffhandTorch_BP/
 │   ├── to_offhand_copper_torch.json
 │   ├── to_vanilla_copper_torch.json
 │   ├── to_offhand_redstone_torch.json
-│   └── to_vanilla_redstone_torch.json
+│   ├── to_vanilla_redstone_torch.json
+│   ├── to_offhand_lantern.json
+│   ├── to_vanilla_lantern.json
+│   ├── to_offhand_soul_lantern.json
+│   ├── to_vanilla_soul_lantern.json
+│   ├── to_offhand_copper_lantern.json
+│   └── to_vanilla_copper_lantern.json
 └── scripts/
     └── main.js
 OffhandTorch_RP/
@@ -26,11 +35,15 @@ OffhandTorch_RP/
 │   ├── offhand_torch.attachable.json
 │   ├── offhand_soul_torch.attachable.json
 │   ├── offhand_copper_torch.attachable.json
-│   └── offhand_redstone_torch.attachable.json
+│   ├── offhand_redstone_torch.attachable.json
+│   ├── offhand_lantern.attachable.json
+│   ├── offhand_soul_lantern.attachable.json
+│   └── offhand_copper_lantern.attachable.json
 ├── models/
 │   └── entity/
 │       ├── offhand_torch.geo.json
-│       └── offhand_redstone_torch.geo.json
+│       ├── offhand_redstone_torch.geo.json
+│       └── offhand_lantern.geo.json
 ├── render_controllers/
 │   └── offhand_torch.render_controllers.json
 ├── textures/

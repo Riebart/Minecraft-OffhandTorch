@@ -1,0 +1,10 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": { "identifier": "offhand_light:to_vanilla_lantern" },
+    "tags": ["crafting_table"],
+    "ingredients": [{ "item": "offhand_light:lantern" }],
+    "unlock": [{ "item": "offhand_light:lantern" }],
+    "result": { "item": "minecraft:lantern", "count": 1 }
+  }
+}
